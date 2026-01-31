@@ -135,14 +135,26 @@ def get_latest_lotto_number():
 
 def save_to_json(data, filename="lotto_result.json"):
     """
-    당첨번호 데이터를 JSON 파일로 저장
+    당첨번호 데이터를 JSON 파일로 저장 (numbers 배열은 한 줄로)
     
     Args:
         data (dict): 저장할 당첨번호 데이터
         filename (str): 저장할 파일명
     """
+    # JSON 문자열 생성 (들여쓰기 적용)
+    json_str = json.dumps(data, ensure_ascii=False, indent=2)
+    
+    # numbers 배열을 한 줄로 변경
+    import re
+    # "numbers": [\n    숫자,\n    숫자...\n  ] 패턴을 찾아서 한 줄로 변경
+    json_str = re.sub(
+        r'"numbers":\s*\[\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\s*\]',
+        r'"numbers": [\1, \2, \3, \4, \5, \6]',
+        json_str
+    )
+    
     with open(filename, 'w', encoding='utf-8') as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write(json_str)
     
     print(f"✅ 당첨번호가 '{filename}' 파일로 저장되었습니다.")
 
